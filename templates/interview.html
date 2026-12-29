@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Practice Arena · AI Interview Coach</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="{{ url_for('index') }}" class="brand">
+        <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="AI Interview Coach">
+        <span>AI Interview Coach</span>
+      </a>
+      <nav class="nav-links">
+        <a href="{{ url_for('dashboard') }}" class="nav-link">Dashboard</a>
+        <a href="{{ url_for('resume') }}" class="nav-link">Resume &amp; Jobs</a>
+        <a href="{{ url_for('interview') }}" class="nav-link active">Practice Arena</a>
+        <a href="{{ url_for('results') }}" class="nav-link">Results</a>
+      </nav>
+      <div class="nav-actions">
+        <span class="muted" style="font-size: 0.88rem;">{{ g.user['name'] }}</span>
+        <a href="{{ url_for('logout') }}" class="btn btn-secondary btn-sm">Sign Out</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="container tabs-root">
+      <div class="section-header">
+        <div>
+          <h1>Interactive Practice Arena</h1>
+          <p class="muted" style="margin:0;">Switch between Mock Interviews, Aptitude Assessments, and Live Python Coding.</p>
+        </div>
+        <a href="{{ url_for('results') }}" class="btn btn-secondary btn-sm">View Past Results</a>
+      </div>
+
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-tab-target="tab-mock">Mock Interview</button>
+        <button type="button" class="tab-btn" data-tab-target="tab-aptitude">Aptitude Test</button>
+        <button type="button" class="tab-btn" data-tab-target="tab-coding">Coding Challenge</button>
+      </div>
+
+      <!-- Tab 1: Mock Interview -->
+      <section id="tab-mock" class="tab-panel active">
+        <div id="mock-interview-app" class="card">
+          <div class="grid-4" style="margin-bottom: 1.25rem; align-items: end;">
+            <div class="form-group" style="margin:0;">
+              <label class="form-label" for="filter-category">Category</label>
+              <select class="form-control" id="filter-category">
+                <option value="all">All Categories</option>
+                <option value="technical">Technical</option>
+                <option value="system_design">System Design</option>
+                <option value="behavioral">Behavioral (STAR)</option>
+                <option value="hr">HR / Screening</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label class="form-label" for="filter-role">Role Focus</label>
+              <select class="form-control" id="filter-role">
+                {% for r in roles %}
+                  <option value="{{ r }}" {% if r == target_role %}selected{% endif %}>{{ r|title if r == 'all' else r }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label class="form-label" for="filter-difficulty">Difficulty</label>
+              <select class="form-control" id="filter-difficulty">
+                <option value="all">All Levels</option>
+                <option value="easy">Easy</option>
+                <option value="medium">Medium</option>
+                <option value="hard">Hard</option>
+              </select>
+            </div>
+            <button type="button" id="load-questions-btn" class="btn btn-secondary">Load Question Set</button>
+          </div>
+
+          <div class="card" style="background: var(--bg-elevated); margin-bottom: 1rem;">
+            <div class="card-header">
+              <span id="interview-counter" class="muted" style="font-weight:600;">Question 1</span>
+              <div id="interview-question-meta" class="skill-list"></div>
+            </div>
+            <h2 id="interview-question-text" style="margin-top:0; font-size:1.25rem;"></h2>
+            <p id="interview-question-tips" class="muted" style="margin-bottom:0; font-size:0.88rem;"></p>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="interview-answer-input">Your Response</label>
+            <textarea class="form-control" id="interview-answer-input" rows="6" placeholder="Write your structured answer here (or use Voice Input if supported by your browser)..."></textarea>
+          </div>
+
+          <div style="display:flex; gap:0.7rem; flex-wrap:wrap;">
+            <button type="button" id="submit-answer-btn" class="btn btn-primary">Evaluate Answer</button>
+            <button type="button" id="next-question-btn" class="btn btn-secondary">Next Question</button>
+            <button type="button" id="voice-dictate-btn" class="btn btn-accent">Voice Input</button>
+          </div>
+
+          <div id="interview-feedback-box"></div>
+        </div>
+      </section>
+
+      <!-- Tab 2: Aptitude Test -->
+      <section id="tab-aptitude" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Aptitude &amp; Reasoning Assessment</h2>
+            <select class="form-control" id="aptitude-category-filter" style="width:auto; min-width:190px;">
+              <option value="all">All Topics</option>
+              <option value="quantitative">Quantitative</option>
+              <option value="logical">Logical Reasoning</option>
+              <option value="verbal">Verbal Ability</option>
+            </select>
+          </div>
+
+          <form id="aptitude-form">
+            <div id="aptitude-questions-list"></div>
+            <button type="submit" class="btn btn-primary">Submit Aptitude Test</button>
+          </form>
+
+          <div id="aptitude-result-box"></div>
+        </div>
+      </section>
+
+      <!-- Tab 3: Coding Challenge -->
+      <section id="tab-coding" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 id="coding-title" class="card-title">Coding Challenge</h2>
+              <div id="coding-meta" class="skill-list" style="margin-top:0.4rem;"></div>
+            </div>
+            <select class="form-control" id="coding-challenge-select" style="width:auto; min-width:240px;">
+              {% for ch in coding_challenges %}
+                <option value="{{ ch.id }}">{{ ch.title }} ({{ ch.difficulty|title }})</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <p id="coding-description" style="margin-top:0.4rem;"></p>
+          <ul id="coding-examples" class="muted" style="padding-left:1.25rem; margin-bottom:1rem;"></ul>
+
+          <div class="form-group">
+            <label class="form-label" for="coding-editor">Python 3 Solution</label>
+            <textarea class="form-control code-editor" id="coding-editor" spellcheck="false"></textarea>
+          </div>
+
+          <div style="display:flex; gap:0.7rem; flex-wrap:wrap;">
+            <button type="button" id="run-code-btn" class="btn btn-primary">Run &amp; Evaluate</button>
+            <button type="button" id="reset-code-btn" class="btn btn-secondary">Reset Starter Code</button>
+          </div>
+
+          <div id="coding-output-box"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">AI Interview Coach</div>
+  </footer>
+
+  <script>
+    window.INITIAL_INTERVIEW_QUESTIONS = {{ initial_questions|tojson }};
+    window.INITIAL_APTITUDE_QUESTIONS = {{ aptitude_questions|tojson }};
+    window.INITIAL_CODING_CHALLENGES = {{ coding_challenges|tojson }};
+  </script>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Environment variables
+.env
+
+# Flask / Uploads / Runtime artifacts
+instance/
+uploads/
+*.db-journal
+*.sqlite-journal
+
+# Testing & coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+venv/
+.venv/
+__pycache__/
+*.pyc
+.env
+instance/
+.pytest_cache/
+.vscode/

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Results &amp; Analytics · AI Interview Coach</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="{{ url_for('index') }}" class="brand">
+        <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="AI Interview Coach">
+        <span>AI Interview Coach</span>
+      </a>
+      <nav class="nav-links">
+        <a href="{{ url_for('dashboard') }}" class="nav-link">Dashboard</a>
+        <a href="{{ url_for('resume') }}" class="nav-link">Resume &amp; Jobs</a>
+        <a href="{{ url_for('interview') }}" class="nav-link">Practice Arena</a>
+        <a href="{{ url_for('results') }}" class="nav-link active">Results</a>
+      </nav>
+      <div class="nav-actions">
+        <span class="muted" style="font-size: 0.88rem;">{{ g.user['name'] }}</span>
+        <a href="{{ url_for('logout') }}" class="btn btn-secondary btn-sm">Sign Out</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h1>Performance History &amp; Feedback</h1>
+          <p class="muted" style="margin:0;">Review detailed AI feedback across your mock interviews, aptitude tests, and coding runs.</p>
+        </div>
+        <a href="{{ url_for('interview') }}" class="btn btn-primary">New Practice Session</a>
+      </div>
+
+      {% if latest_resume %}
+        <div class="card" style="margin-bottom: 1.25rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+          <div>
+            <strong>Latest Resume Benchmark ({{ latest_resume['target_role'] }})</strong>
+            <div class="muted" style="font-size:0.85rem;">Analyzed {{ latest_resume['created_at'] }}</div>
+          </div>
+          <span class="badge badge-success">ATS Score: {{ latest_resume['ats_score'] }}%</span>
+        </div>
+      {% endif %}
+
+      <section class="card" style="margin-bottom: 1.5rem;">
+        <h2 class="card-title" style="margin-bottom: 1rem;">Mock Interview Sessions</h2>
+        {% if sessions %}
+          {% for s in sessions %}
+            <div style="padding: 1rem 0; border-bottom: 1px solid var(--border);">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+                <div>
+                  <strong>Session #{{ s.id }} · {{ s.category|title }} ({{ s.role }})</strong>
+                  <span class="muted" style="font-size:0.84rem;"> · {{ s.created_at }}</span>
+                </div>
+                <span class="badge {% if s.average_score >= 70 %}badge-success{% elif s.average_score >= 45 %}badge-warning{% else %}badge-danger{% endif %}">
+                  Avg: {{ s.average_score }}% ({{ s.question_count }} Qs)
+                </span>
+              </div>
+
+              {% for ans in s.answers %}
+                <details style="margin-top:0.65rem; background: var(--bg-elevated); padding:0.75rem 0.9rem; border-radius:10px; border:1px solid var(--border);">
+                  <summary style="cursor:pointer; display:flex; justify-content:space-between; gap:0.5rem;">
+                    <span>{{ ans.question_text }}</span>
+                    <strong>{{ ans.score }}%</strong>
+                  </summary>
+                  <p style="margin:0.65rem 0 0.35rem;"><strong>Your Answer:</strong> <span class="muted">{{ ans.candidate_answer }}</span></p>
+                  {% if ans.feedback.strengths %}
+                    <p style="margin:0.25rem 0;"><strong>Strengths:</strong> <span class="muted">{{ ans.feedback.strengths|join(' ') }}</span></p>
+                  {% endif %}
+                  {% if ans.feedback.improvements %}
+                    <p style="margin:0.25rem 0;"><strong>Improvements:</strong> <span class="muted">{{ ans.feedback.improvements|join(' ') }}</span></p>
+                  {% endif %}
+                </details>
+              {% endfor %}
+            </div>
+          {% endfor %}
+        {% else %}
+          <p class="muted">No mock interview sessions recorded yet.</p>
+        {% endif %}
+      </section>
+
+      <div class="grid-2">
+        <section class="card">
+          <h2 class="card-title" style="margin-bottom: 1rem;">Aptitude History</h2>
+          {% if aptitude_history %}
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Category</th><th>Correct</th><th>Score</th><th>Date</th></tr>
+                </thead>
+                <tbody>
+                  {% for a in aptitude_history %}
+                    <tr>
+                      <td>{{ a.category|title }}</td>
+                      <td>{{ a.correct_count }} / {{ a.total_count }}</td>
+                      <td><span class="badge {% if a.score >= 70 %}badge-success{% else %}badge-warning{% endif %}">{{ a.score }}%</span></td>
+                      <td class="muted">{{ a.created_at }}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <p class="muted">No aptitude attempts yet.</p>
+          {% endif %}
+        </section>
+
+        <section class="card">
+          <h2 class="card-title" style="margin-bottom: 1rem;">Coding Submissions</h2>
+          {% if coding_history %}
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Problem</th><th>Status</th><th>Tests</th><th>Time</th></tr>
+                </thead>
+                <tbody>
+                  {% for c in coding_history %}
+                    <tr>
+                      <td>{{ c.title }}</td>
+                      <td><span class="badge {% if c.status == 'Accepted' %}badge-success{% elif c.status == 'Partial' %}badge-warning{% else %}badge-danger{% endif %}">{{ c.status }}</span></td>
+                      <td>{{ c.passed_count }} / {{ c.total_count }}</td>
+                      <td class="muted">{{ c.execution_ms }} ms</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <p class="muted">No coding submissions yet.</p>
+          {% endif %}
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">AI Interview Coach</div>
+  </footer>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Interview Coach · Prepare Smarter</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="{{ url_for('index') }}" class="brand">
+        <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="AI Interview Coach">
+        <span>AI Interview Coach</span>
+      </a>
+      <nav class="nav-links">
+        {% if g.user %}
+          <a href="{{ url_for('dashboard') }}" class="nav-link">Dashboard</a>
+          <a href="{{ url_for('resume') }}" class="nav-link">Resume &amp; Jobs</a>
+          <a href="{{ url_for('interview') }}" class="nav-link">Practice Arena</a>
+          <a href="{{ url_for('results') }}" class="nav-link">Results</a>
+        {% endif %}
+      </nav>
+      <div class="nav-actions">
+        {% if g.user %}
+          <span class="muted" style="font-size: 0.88rem;">Hi, {{ g.user['name'] }}</span>
+          <a href="{{ url_for('logout') }}" class="btn btn-secondary btn-sm">Sign Out</a>
+        {% else %}
+          <a href="{{ url_for('login') }}" class="btn btn-secondary btn-sm">Sign In</a>
+          <a href="{{ url_for('register') }}" class="btn btn-primary btn-sm">Get Started</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="container">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-stack">
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }}">
+                <span>{{ message }}</span>
+                <button class="alert-close" type="button">&times;</button>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <section class="hero">
+        <span class="hero-badge">Resume ATS · Mock Interviews · Aptitude · Coding Sandbox</span>
+        <h1>Master Your Next Tech Interview with Personalized AI Coaching</h1>
+        <p>
+          Analyze your resume against ATS benchmarks, discover best-fit job roles, practice technical and STAR behavioral interviews with instant NLP feedback, and sharpen aptitude and coding skills in one unified workspace.
+        </p>
+        <div class="hero-cta">
+          {% if g.user %}
+            <a href="{{ url_for('dashboard') }}" class="btn btn-primary">Open Dashboard</a>
+            <a href="{{ url_for('interview') }}" class="btn btn-secondary">Start Practice Session</a>
+          {% else %}
+            <a href="{{ url_for('register') }}" class="btn btn-primary">Create Free Account</a>
+            <a href="{{ url_for('login') }}" class="btn btn-secondary">Sign In</a>
+          {% endif %}
+        </div>
+      </section>
+
+      <section class="grid-3" style="margin-top: 1.5rem;">
+        <article class="card">
+          <div class="card-header">
+            <h2 class="card-title">Resume &amp; ATS Analyzer</h2>
+            <span class="badge">NLP + ML</span>
+          </div>
+          <p class="muted">
+            Upload or paste your resume to extract technical skills, compute an ATS readiness score, detect missing target keywords, and receive role-matched recommendations via TF-IDF similarity.
+          </p>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <h2 class="card-title">Mock Interview Coach</h2>
+            <span class="badge badge-success">Instant Feedback</span>
+          </div>
+          <p class="muted">
+            Practice Technical, System Design, Behavioral (STAR), and HR questions. Get instant scoring on relevance, keyword coverage, clarity, and structure—plus voice dictation support.
+          </p>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <h2 class="card-title">Aptitude &amp; Coding Lab</h2>
+            <span class="badge badge-warning">Live Runner</span>
+          </div>
+          <p class="muted">
+            Test your Quantitative, Logical, and Verbal aptitude with detailed solutions, and solve algorithmic Python challenges inside an isolated test-case evaluator.
+          </p>
+        </article>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">AI Interview Coach · Built with Flask, scikit-learn &amp; SQLite</div>
+  </footer>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

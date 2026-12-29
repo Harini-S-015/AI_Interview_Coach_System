@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard · AI Interview Coach</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="{{ url_for('index') }}" class="brand">
+        <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="AI Interview Coach">
+        <span>AI Interview Coach</span>
+      </a>
+      <nav class="nav-links">
+        <a href="{{ url_for('dashboard') }}" class="nav-link active">Dashboard</a>
+        <a href="{{ url_for('resume') }}" class="nav-link">Resume &amp; Jobs</a>
+        <a href="{{ url_for('interview') }}" class="nav-link">Practice Arena</a>
+        <a href="{{ url_for('results') }}" class="nav-link">Results</a>
+      </nav>
+      <div class="nav-actions">
+        <span class="muted" style="font-size: 0.88rem;">{{ g.user['name'] }}</span>
+        <a href="{{ url_for('logout') }}" class="btn btn-secondary btn-sm">Sign Out</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="container">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-stack">
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }}">
+                <span>{{ message }}</span>
+                <button class="alert-close" type="button">&times;</button>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <div class="section-header">
+        <div>
+          <h1>Welcome, {{ g.user['name'] }}</h1>
+          <p class="muted" style="margin:0;">Target Track: <strong>{{ g.user['target_role'] }}</strong></p>
+        </div>
+        <div class="nav-actions">
+          <a href="{{ url_for('resume') }}" class="btn btn-secondary">Analyze Resume</a>
+          <a href="{{ url_for('interview') }}" class="btn btn-primary">Start Practice</a>
+        </div>
+      </div>
+
+      <section class="grid-4" style="margin-bottom: 1.5rem;">
+        <div class="card stat-card">
+          <span class="stat-label">Overall Readiness</span>
+          <span class="stat-value">{{ stats.readiness_score }}%</span>
+          <div class="progress-track"><div class="progress-fill" style="width: {{ stats.readiness_score }}%;"></div></div>
+        </div>
+        <div class="card stat-card">
+          <span class="stat-label">Latest Resume ATS</span>
+          <span class="stat-value">{{ stats.resume_score ~ '%' if stats.resume_score is not none else '—' }}</span>
+          <span class="muted" style="font-size:0.82rem;">{{ resume_skills|length }} skills detected</span>
+        </div>
+        <div class="card stat-card">
+          <span class="stat-label">Mock Interview Avg</span>
+          <span class="stat-value">{{ stats.interview_avg ~ '%' if stats.interview_avg is not none else '—' }}</span>
+          <span class="muted" style="font-size:0.82rem;">{{ stats.interview_count }} session(s)</span>
+        </div>
+        <div class="card stat-card">
+          <span class="stat-label">Aptitude &amp; Coding</span>
+          <span class="stat-value">
+            {% if stats.aptitude_avg is not none or stats.coding_avg is not none %}
+              {{ stats.aptitude_avg if stats.aptitude_avg is not none else '—' }}% / {{ stats.coding_avg if stats.coding_avg is not none else '—' }}%
+            {% else %}
+              —
+            {% endif %}
+          </span>
+          <span class="muted" style="font-size:0.82rem;">{{ stats.aptitude_count }} quizzes · {{ stats.coding_count }} code runs</span>
+        </div>
+      </section>
+
+      <section class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Top Recommended Roles</h2>
+            <a href="{{ url_for('resume') }}" class="btn btn-secondary btn-sm">Update Resume</a>
+          </div>
+          {% if recommendations %}
+            {% for role in recommendations %}
+              <div style="padding: 0.75rem 0; border-bottom: 1px solid var(--border);">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <strong>{{ role.title }}</strong>
+                  <span class="badge badge-success">{{ role.match_score }}% Match</span>
+                </div>
+                <p class="muted" style="margin:0.3rem 0; font-size:0.86rem;">
+                  Matched: {{ role.matched_skills[:5]|join(', ') or 'None' }}
+                </p>
+              </div>
+            {% endfor %}
+          {% else %}
+            <p class="muted">Upload or paste your resume to unlock ML-powered role recommendations.</p>
+          {% endif %}
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Recent Activity</h2>
+            <a href="{{ url_for('results') }}" class="btn btn-secondary btn-sm">Full Analytics</a>
+          </div>
+          {% if interview_sessions or aptitude_attempts or coding_submissions %}
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Module</th><th>Detail</th><th>Score</th></tr>
+                </thead>
+                <tbody>
+                  {% for s in interview_sessions[:3] %}
+                    <tr>
+                      <td><span class="badge">Interview</span></td>
+                      <td>{{ s['category']|title }} ({{ s['question_count'] }} Qs)</td>
+                      <td><strong>{{ s['average_score']|round|int }}%</strong></td>
+                    </tr>
+                  {% endfor %}
+                  {% for a in aptitude_attempts[:2] %}
+                    <tr>
+                      <td><span class="badge badge-warning">Aptitude</span></td>
+                      <td>{{ a['category']|title }} ({{ a['correct_count'] }}/{{ a['total_count'] }})</td>
+                      <td><strong>{{ a['score'] }}%</strong></td>
+                    </tr>
+                  {% endfor %}
+                  {% for c in coding_submissions[:2] %}
+                    <tr>
+                      <td><span class="badge badge-success">Coding</span></td>
+                      <td>{{ c['title'] }} ({{ c['status'] }})</td>
+                      <td><strong>{{ c['score'] }}%</strong></td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <p class="muted">No practice activity yet. Launch a mock interview, aptitude test, or coding challenge!</p>
+          {% endif %}
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">AI Interview Coach</div>
+  </footer>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

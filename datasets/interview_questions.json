@@ -1,0 +1,344 @@
+{
+  "interview_questions": [
+    {
+      "id": "tech_py_01",
+      "category": "technical",
+      "role": "Backend Engineer",
+      "difficulty": "medium",
+      "question": "Explain the difference between processes and threads in Python, and how the Global Interpreter Lock (GIL) impacts concurrency.",
+      "reference_answer": "A process has its own isolated memory space and Python interpreter, whereas threads share the same process memory space. In CPython, the GIL is a mutex that allows only one thread to execute Python bytecode at a time. Therefore, multithreading is effective for I/O-bound tasks like network requests or file I/O where threads release the GIL while waiting, while multiprocessing or native extensions bypass the GIL to achieve true parallelism for CPU-bound workloads.",
+      "keywords": ["process", "thread", "memory", "gil", "i/o-bound", "cpu-bound", "multiprocessing", "concurrency", "parallelism"],
+      "tips": "Contrast memory isolation vs shared memory, explain GIL bytecode locking, and state when to choose threading vs multiprocessing vs asyncio."
+    },
+    {
+      "id": "tech_api_02",
+      "category": "technical",
+      "role": "Backend Engineer",
+      "difficulty": "easy",
+      "question": "What makes a RESTful API idempotent, and which HTTP methods are idempotent?",
+      "reference_answer": "Idempotency means making the same API request multiple times produces the same server state as making it once. GET, HEAD, OPTIONS, PUT, and DELETE are idempotent by specification: GET retrieves without side effects, PUT replaces a resource with the exact payload, and DELETE removes a resource so repeated calls leave it deleted. POST is generally not idempotent because repeated calls typically create multiple new resources unless an idempotency key is used.",
+      "keywords": ["idempotent", "get", "put", "delete", "post", "state", "side effects", "idempotency key"],
+      "tips": "Distinguish idempotent methods from safe methods and mention idempotency keys for payment/POST endpoints."
+    },
+    {
+      "id": "tech_db_03",
+      "category": "technical",
+      "role": "Software Engineer",
+      "difficulty": "medium",
+      "question": "How do database indexes improve query performance, and what are the trade-offs of adding too many indexes?",
+      "reference_answer": "Database indexes use data structures such as B-trees or hash tables to locate rows without scanning the entire table, dramatically speeding up SELECT queries, WHERE filters, JOINs, and ORDER BY clauses. However, indexes consume extra disk and memory storage and slow down write operations like INSERT, UPDATE, and DELETE because every affected index must also be updated and balanced.",
+      "keywords": ["index", "b-tree", "table scan", "select", "insert", "update", "delete", "write overhead", "storage"],
+      "tips": "Mention B-tree lookup complexity, read speedup vs write amplification, and selective indexing on high-cardinality columns."
+    },
+    {
+      "id": "tech_ds_04",
+      "category": "technical",
+      "role": "Data Scientist",
+      "difficulty": "medium",
+      "question": "Explain the bias-variance trade-off in machine learning and how you diagnose overfitting vs underfitting.",
+      "reference_answer": "Bias is error from overly simplistic model assumptions, causing underfitting where both training and validation errors are high. Variance is error from sensitivity to noise in training data, causing overfitting where training error is very low but validation error is high. We diagnose them using learning curves and cross-validation, and mitigate overfitting via regularization, simpler models, dropout, pruning, or more data, while reducing underfitting by increasing model capacity or adding informative features.",
+      "keywords": ["bias", "variance", "overfitting", "underfitting", "training error", "validation error", "regularization", "cross-validation"],
+      "tips": "Tie error patterns on train vs validation sets to concrete remedies like L1/L2 regularization or feature engineering."
+    },
+    {
+      "id": "tech_ml_05",
+      "category": "technical",
+      "role": "Machine Learning Engineer",
+      "difficulty": "medium",
+      "question": "When would you choose precision, recall, F1-score, or ROC-AUC to evaluate a classification model?",
+      "reference_answer": "Accuracy can mislead on imbalanced datasets. Precision measures how many predicted positives are truly positive and is critical when false positives are costly, such as spam filtering. Recall measures how many actual positives are captured and matters when false negatives are dangerous, such as fraud or disease screening. F1-score is the harmonic mean balancing both. ROC-AUC evaluates ranking quality across all classification thresholds, though PR-AUC is often preferred under severe class imbalance.",
+      "keywords": ["precision", "recall", "f1", "roc-auc", "imbalanced", "false positive", "false negative", "threshold"],
+      "tips": "Give a real-world example for false positives vs false negatives and mention class imbalance."
+    },
+    {
+      "id": "tech_fe_06",
+      "category": "technical",
+      "role": "Frontend Developer",
+      "difficulty": "medium",
+      "question": "How does the browser event loop handle microtasks and macrotasks in JavaScript?",
+      "reference_answer": "JavaScript executes synchronous code on the call stack. Asynchronous callbacks are queued into either the macrotask queue (setTimeout, setInterval, DOM events) or the microtask queue (Promise callbacks, queueMicrotask, MutationObserver). After the call stack clears and each macrotask finishes, the event loop drains the entire microtask queue before rendering or picking the next macrotask.",
+      "keywords": ["event loop", "call stack", "microtask", "macrotask", "promise", "settimeout", "render", "asynchronous"],
+      "tips": "Clarify execution order: synchronous stack -> all microtasks -> render/next macrotask."
+    },
+    {
+      "id": "tech_fs_07",
+      "category": "technical",
+      "role": "Full Stack Developer",
+      "difficulty": "medium",
+      "question": "Compare session-based authentication with JWT (JSON Web Token) authentication, including security considerations.",
+      "reference_answer": "Session-based auth stores session state on the server (e.g., Redis or database) and sends an opaque session ID in an HttpOnly cookie, making revocation immediate. JWT authentication encodes signed user claims in a self-contained token verified statelessly via signature, scaling easily across microservices. However, JWTs are harder to revoke before expiration without blocklists and must never store sensitive unencrypted data or be placed in localStorage if XSS is a concern; HttpOnly, Secure, SameSite cookies help mitigate XSS and CSRF.",
+      "keywords": ["session", "jwt", "stateless", "cookie", "httponly", "revocation", "xss", "csrf", "signature"],
+      "tips": "Discuss revocation trade-offs and cookie flags like HttpOnly, Secure, and SameSite."
+    },
+    {
+      "id": "tech_sd_08",
+      "category": "system_design",
+      "role": "Software Engineer",
+      "difficulty": "hard",
+      "question": "How would you design a scalable URL shortener service like bit.ly?",
+      "reference_answer": "Start with functional requirements (shorten URL, redirect with low latency, optional expiration/analytics) and read-heavy traffic estimation. Use a base62-encoded unique ID from a distributed ID generator or pre-generated key service to avoid hash collisions. Store mappings in a horizontally scalable NoSQL or sharded SQL database, place a distributed cache like Redis in front for hot URLs, return HTTP 301 or 302 redirects via CDN/load balancers, and process click analytics asynchronously through a message queue.",
+      "keywords": ["base62", "cache", "redis", "database", "sharding", "load balancer", "redirect", "collision", "queue", "latency"],
+      "tips": "Cover capacity estimation, key generation, caching for 80/20 read patterns, and async analytics."
+    },
+    {
+      "id": "tech_devops_09",
+      "category": "technical",
+      "role": "DevOps Engineer",
+      "difficulty": "medium",
+      "question": "What is the difference between blue-green deployment and canary deployment, and when would you use each?",
+      "reference_answer": "Blue-green deployment runs two identical production environments (blue active, green idle). After deploying and testing on green, the router switches 100% of traffic to green, allowing instant rollback by switching back. Canary deployment routes a small percentage of live traffic (such as 5%) to the new version while monitoring error rates and latency before gradually ramping up to 100%. Blue-green prioritizes instant cutover and rollback at double infrastructure cost, whereas canary minimizes blast radius in production.",
+      "keywords": ["blue-green", "canary", "rollback", "traffic", "blast radius", "monitoring", "zero downtime"],
+      "tips": "Highlight infrastructure cost, blast radius, and rollback speed."
+    },
+    {
+      "id": "beh_star_01",
+      "category": "behavioral",
+      "role": "General",
+      "difficulty": "medium",
+      "question": "Tell me about a time you resolved a difficult technical disagreement or conflict within your team.",
+      "reference_answer": "Use the STAR method: describe the Situation and project context, the Task or decision needed, the Action you took (such as listening objectively, prototyping both options, benchmarking data, or facilitating a trade-off review), and the measurable Result achieved for the team and product.",
+      "keywords": ["situation", "task", "action", "result", "data", "compromise", "team", "outcome", "collaborated"],
+      "tips": "Structure your story clearly using STAR (Situation, Task, Action, Result) and quantify the outcome."
+    },
+    {
+      "id": "beh_star_02",
+      "category": "behavioral",
+      "role": "General",
+      "difficulty": "medium",
+      "question": "Describe a project where you failed or missed a deadline. What did you learn and change afterward?",
+      "reference_answer": "State the Situation and your ownership without blaming others, clarify the Task and why the bottleneck happened, explain the immediate Action taken to communicate transparently and recover scope, and highlight the Result plus concrete process changes (e.g., earlier milestones, automated tests, risk buffers) you applied afterward.",
+      "keywords": ["ownership", "learned", "deadline", "communicated", "action", "result", "improved", "process"],
+      "tips": "Show accountability, honest reflection, and a concrete habit change that prevented recurrence."
+    },
+    {
+      "id": "beh_star_03",
+      "category": "behavioral",
+      "role": "General",
+      "difficulty": "easy",
+      "question": "Tell me about a time you had to learn a new technology or codebase quickly to deliver a feature.",
+      "reference_answer": "Outline the Situation requiring fast onboarding, the Task you were assigned, the Actions you took (reading architecture docs, tracing critical paths, pairing with peers, building small tests), and the Result showing timely delivery and impact.",
+      "keywords": ["situation", "learned", "documentation", "tested", "delivered", "impact", "result"],
+      "tips": "Focus on your systematic learning strategy and measurable delivery."
+    },
+    {
+      "id": "hr_01",
+      "category": "hr",
+      "role": "General",
+      "difficulty": "easy",
+      "question": "Walk me through your background and why you are interested in this role.",
+      "reference_answer": "Deliver a concise present-past-future pitch: summarize your current role or studies and key technical strengths, connect past projects and measurable achievements to the job requirements, and explain why this company's mission, technical challenges, and growth align with your goals.",
+      "keywords": ["experience", "projects", "skills", "impact", "role", "company", "growth"],
+      "tips": "Keep it focused (60-90 seconds), connect past wins to the role, and avoid reciting your entire resume line-by-line."
+    },
+    {
+      "id": "hr_02",
+      "category": "hr",
+      "role": "General",
+      "difficulty": "easy",
+      "question": "What are your greatest technical strengths and one area you are actively working to improve?",
+      "reference_answer": "Name 1-2 strengths backed by concrete examples and outcomes, then discuss a genuine non-fatal growth area (such as system design at scale or public speaking) along with specific steps you are currently taking to strengthen it.",
+      "keywords": ["strength", "example", "improve", "practicing", "feedback", "growth"],
+      "tips": "Avoid cliché fake weaknesses like 'I work too hard'; pair a real growth area with active improvement steps."
+    }
+  ],
+  "aptitude_questions": [
+    {
+      "id": "apt_quant_01",
+      "category": "quantitative",
+      "difficulty": "easy",
+      "question": "A developer completes a module in 12 days working 6 hours per day. How many days will it take if they work 8 hours per day at the same pace?",
+      "options": ["8 days", "9 days", "10 days", "16 days"],
+      "correct_index": 1,
+      "explanation": "Total work = 12 * 6 = 72 hours. Working 8 hours/day requires 72 / 8 = 9 days."
+    },
+    {
+      "id": "apt_quant_02",
+      "category": "quantitative",
+      "difficulty": "medium",
+      "question": "A server's monthly traffic increased by 25% in January and then decreased by 20% in February. What is the net percentage change over the two months?",
+      "options": ["+5%", "0% (no change)", "-5%", "+2.5%"],
+      "correct_index": 1,
+      "explanation": "Starting at 100: +25% gives 125. Decreasing 125 by 20% gives 125 * 0.8 = 100, so net change is 0%."
+    },
+    {
+      "id": "apt_quant_03",
+      "category": "quantitative",
+      "difficulty": "medium",
+      "question": "Two microservices process requests at rates of 120 req/min and 180 req/min respectively. If a batch of 1,500 requests is split between them working simultaneously, how long will it take to finish all requests?",
+      "options": ["4 minutes", "5 minutes", "6 minutes", "7.5 minutes"],
+      "correct_index": 1,
+      "explanation": "Combined throughput = 120 + 180 = 300 req/min. Time = 1500 / 300 = 5 minutes."
+    },
+    {
+      "id": "apt_quant_04",
+      "category": "quantitative",
+      "difficulty": "medium",
+      "question": "The average score of 5 candidates in an interview is 76. When a 6th candidate's score is added, the average becomes 79. What was the 6th candidate's score?",
+      "options": ["88", "91", "94", "96"],
+      "correct_index": 2,
+      "explanation": "Sum of 5 scores = 5 * 76 = 380. Sum of 6 scores = 6 * 79 = 474. 6th score = 474 - 380 = 94."
+    },
+    {
+      "id": "apt_logic_01",
+      "category": "logical",
+      "difficulty": "easy",
+      "question": "Find the next number in the sequence: 3, 7, 15, 31, 63, ?",
+      "options": ["95", "125", "127", "129"],
+      "correct_index": 2,
+      "explanation": "Each term follows (previous * 2) + 1: 63 * 2 + 1 = 127."
+    },
+    {
+      "id": "apt_logic_02",
+      "category": "logical",
+      "difficulty": "medium",
+      "question": "Statements: All compilers are programs. Some programs are open-source. Which conclusion logically follows?",
+      "options": [
+        "All compilers are open-source.",
+        "Some compilers are definitely open-source.",
+        "Some programs are compilers.",
+        "No open-source software is a compiler."
+      ],
+      "correct_index": 2,
+      "explanation": "Since all compilers are programs, the subset of programs that are compilers is non-empty (assuming compilers exist), so 'Some programs are compilers' necessarily follows."
+    },
+    {
+      "id": "apt_logic_03",
+      "category": "logical",
+      "difficulty": "medium",
+      "question": "In a certain code, 'CLOUD' is written as 'DMPVE'. How is 'TOKEN' written in that code?",
+      "options": ["UPLFO", "UPLFM", "SPLFO", "UPKFO"],
+      "correct_index": 0,
+      "explanation": "Each letter shifts forward by +1 in the alphabet: T->U, O->P, K->L, E->F, N->O => UPLFO."
+    },
+    {
+      "id": "apt_logic_04",
+      "category": "logical",
+      "difficulty": "hard",
+      "question": "Five engineers (A, B, C, D, E) sit in a row facing north. C is to the immediate right of A. B is at one of the ends. E is between B and D. Who sits in the exact middle?",
+      "options": ["A", "C", "D", "E"],
+      "correct_index": 2,
+      "explanation": "Order from left to right can be B, E, D, A, C (or C, A? No, C is right of A -> A, C). Thus B-E-D-A-C places D in the 3rd (middle) position."
+    },
+    {
+      "id": "apt_verb_01",
+      "category": "verbal",
+      "difficulty": "easy",
+      "question": "Choose the word closest in meaning to 'MITIGATE':",
+      "options": ["Aggravate", "Alleviate", "Fabricate", "Postpone"],
+      "correct_index": 1,
+      "explanation": "'Mitigate' means to make less severe or painful, which matches 'alleviate'."
+    },
+    {
+      "id": "apt_verb_02",
+      "category": "verbal",
+      "difficulty": "medium",
+      "question": "Identify the sentence with the most concise and grammatically correct phrasing:",
+      "options": [
+        "Due to the fact that latency spiked, the team scaled the cluster.",
+        "Because latency spiked, the team scaled the cluster.",
+        "Latency spiked, therefore, the team had scaled the cluster.",
+        "Owing to latency spiking up, the cluster was scaled by team."
+      ],
+      "correct_index": 1,
+      "explanation": "'Because latency spiked, the team scaled the cluster.' is active, direct, and grammatically accurate without wordy filler."
+    }
+  ],
+  "coding_challenges": [
+    {
+      "id": "code_two_sum",
+      "title": "Two Sum",
+      "difficulty": "easy",
+      "topic": "Arrays & Hash Maps",
+      "description": "Given a list of integers `nums` and an integer `target`, return the indices `[i, j]` (`i < j`) of the two numbers such that they add up to `target`. Assume exactly one valid solution exists.",
+      "examples": [
+        "Input: nums = [2, 7, 11, 15], target = 9 -> Output: [0, 1]",
+        "Input: nums = [3, 2, 4], target = 6 -> Output: [1, 2]"
+      ],
+      "constraints": [
+        "2 <= len(nums) <= 10^4",
+        "Solve in O(n) time using a dictionary/hash map."
+      ],
+      "function_name": "two_sum",
+      "starter_code": "def two_sum(nums, target):\n    # Return indices [i, j] of two numbers adding up to target\n    pass\n",
+      "test_cases": [
+        {"input_args": [[2, 7, 11, 15], 9], "expected": [0, 1], "visible": true},
+        {"input_args": [[3, 2, 4], 6], "expected": [1, 2], "visible": true},
+        {"input_args": [[3, 3], 6], "expected": [0, 1], "visible": false},
+        {"input_args": [[-1, -2, -3, -4, -5], -8], "expected": [2, 4], "visible": false}
+      ],
+      "hint": "Store previously visited values and their indices in a dictionary so you can check `target - num` in O(1) time."
+    },
+    {
+      "id": "code_valid_parens",
+      "title": "Valid Parentheses",
+      "difficulty": "easy",
+      "topic": "Stacks & Strings",
+      "description": "Given a string `s` containing only the characters `(`, `)`, `{`, `}`, `[` and `]`, determine if the input string is valid. Brackets must close in the correct order and match their opening type.",
+      "examples": [
+        "Input: s = '()[]{}' -> Output: True",
+        "Input: s = '(]' -> Output: False"
+      ],
+      "constraints": [
+        "0 <= len(s) <= 10^4",
+        "Return a boolean (True or False)."
+      ],
+      "function_name": "is_valid_parentheses",
+      "starter_code": "def is_valid_parentheses(s):\n    # Return True if brackets are balanced, else False\n    pass\n",
+      "test_cases": [
+        {"input_args": ["()[]{}"], "expected": true, "visible": true},
+        {"input_args": ["(]"], "expected": false, "visible": true},
+        {"input_args": ["({[]})"], "expected": true, "visible": false},
+        {"input_args": ["((("], "expected": false, "visible": false},
+        {"input_args": [""], "expected": true, "visible": false}
+      ],
+      "hint": "Use a stack to push opening brackets and pop/verify whenever a closing bracket appears."
+    },
+    {
+      "id": "code_max_subarray",
+      "title": "Maximum Subarray Sum",
+      "difficulty": "medium",
+      "topic": "Dynamic Programming / Kadane's Algorithm",
+      "description": "Given a non-empty integer array `nums`, find the contiguous subarray with the largest sum and return its sum.",
+      "examples": [
+        "Input: nums = [-2, 1, -3, 4, -1, 2, 1, -5, 4] -> Output: 6 (subarray [4, -1, 2, 1])",
+        "Input: nums = [-5, -2, -9] -> Output: -2"
+      ],
+      "constraints": [
+        "1 <= len(nums) <= 10^5",
+        "Target O(n) time and O(1) extra space."
+      ],
+      "function_name": "max_subarray",
+      "starter_code": "def max_subarray(nums):\n    # Implement Kadane's algorithm\n    pass\n",
+      "test_cases": [
+        {"input_args": [[-2, 1, -3, 4, -1, 2, 1, -5, 4]], "expected": 6, "visible": true},
+        {"input_args": [[-5, -2, -9]], "expected": -2, "visible": true},
+        {"input_args": [[1]], "expected": 1, "visible": false},
+        {"input_args": [[5, 4, -1, 7, 8]], "expected": 23, "visible": false}
+      ],
+      "hint": "Track `current_sum = max(num, current_sum + num)` and update `best_sum = max(best_sum, current_sum)`."
+    },
+    {
+      "id": "code_merge_intervals",
+      "title": "Merge Overlapping Intervals",
+      "difficulty": "medium",
+      "topic": "Sorting & Intervals",
+      "description": "Given a list of intervals `[[start, end], ...]`, merge all overlapping intervals and return a list of the non-overlapping intervals sorted by start time.",
+      "examples": [
+        "Input: intervals = [[1, 3], [2, 6], [8, 10], [15, 18]] -> Output: [[1, 6], [8, 10], [15, 18]]",
+        "Input: intervals = [[1, 4], [4, 5]] -> Output: [[1, 5]]"
+      ],
+      "constraints": [
+        "0 <= len(intervals) <= 10^4"
+      ],
+      "function_name": "merge_intervals",
+      "starter_code": "def merge_intervals(intervals):\n    # Sort by start and merge overlapping ranges\n    pass\n",
+      "test_cases": [
+        {"input_args": [[[1, 3], [2, 6], [8, 10], [15, 18]]], "expected": [[1, 6], [8, 10], [15, 18]], "visible": true},
+        {"input_args": [[[1, 4], [4, 5]]], "expected": [[1, 5]], "visible": true},
+        {"input_args": [[[4, 7], [1, 4]]], "expected": [[1, 7]], "visible": false},
+        {"input_args": [[]], "expected": [], "visible": false}
+      ],
+      "hint": "Sort intervals by `interval[0]`, then compare `current[0] <= merged[-1][1]` to extend `merged[-1][1]`."
+    }
+  ]
+}
